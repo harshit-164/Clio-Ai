@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clio AI - Your AI Assistant</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-javascript.min.js"></script>
+
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="top">
+      <button id="newChatBtn" title="New Chat"><i class="fa-solid fa-plus"></i></button>
+      <button id="historyBtn" title="History"><i class="fa-solid fa-clock-rotate-left"></i></button>
+      <button id="settingsBtn" title="Settings"><i class="fa-solid fa-gear"></i></button>
+    </div>
+    <div class="bottom">
+      <div class="avatar" id="profileBtn" title="User Profile"><i class="fa-regular fa-user"></i></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="chat-container">
+      <div class="welcome-screen" id="welcomeScreen">
+        <div class="plan">
+          Free plan • <a href="#" id="upgradeLink">Upgrade</a>
+        </div>
+        <h1><span>✨</span> What's new, <span id="userName">Friend</span>?</h1>
+        <div class="tags">
+          <div class="tag" data-prompt="Help me write clean, efficient code">💻 Code</div>
+          <div class="tag" data-prompt="Help me write a professional email">✍️ Write</div>
+          <div class="tag" data-prompt="Explain a complex topic to me">🎓 Learn</div>
+          <div class="tag" data-prompt="Give me advice on daily life">☕ Life stuff</div>
+          <div class="tag" data-prompt="Surprise me with something interesting">💡 Clio's choice</div>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages"></div>
+    </div>
+
+    <div class="input-container">
+      <div class="input-card">
+        <div class="input-left">
+          <div id="filePreview" class="file-preview" style="display: none;">
+            <i class="fa-solid fa-file"></i>
+            <span id="fileName"></span>
+            <button id="removeFile" title="Remove file"><i class="fa-solid fa-times"></i></button>
+          </div>
+          <input id="questionInput" type="text" placeholder="How can I help you today?" autocomplete="off">
+        </div>
+        <div class="input-right">
+          <label class="file-btn" title="Attach file">
+            <i class="fa-solid fa-paperclip"></i>
+            <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.doc,.docx">
+          </label>
+          <button id="sendBtn" class="send-btn"><i class="fa-solid fa-arrow-up"></i></button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Settings Modal -->
+  <div class="modal" id="settingsModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-gear"></i> Settings</h2>
+        <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-times"></i></button>
+      </div>
+
+      <div class="settings-group">
+        <label>Display Name</label>
+        <input type="text" id="settingName" placeholder="Enter your name">
+        <small>This name will appear in the welcome message</small>
+      </div>
+
+      <div class="settings-group">
+        <label>Theme</label>
+        <select id="settingTheme">
+          <option value="light">Light</option>
+          <option value="dark">Dark (Coming soon)</option>
+          <option value="auto">Auto (Coming soon)</option>
+        </select>
+      </div>
+
+      <div class="settings-group">
+        <label>Language</label>
+        <select id="settingLanguage">
+          <option value="en">English</option>
+          <option value="es">Spanish</option>
+          <option value="fr">French</option>
+          <option value="de">German</option>
+          <option value="ja">Japanese</option>
+        </select>
+      </div>
+
+      <div class="settings-group">
+        <div class="toggle-switch">
+          <div class="toggle-label">
+            <span>Sound Effects</span>
+            <small>Play sounds for notifications</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="settingSound" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-switch">
+          <div class="toggle-label">
+            <span>Auto-save Chats</span>
+            <small>Automatically save conversation history</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="settingAutoSave" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-switch">
+          <div class="toggle-label">
+            <span>Typing Indicators</span>
+            <small>Show when AI is typing</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="settingTyping" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="saveSettings()">Save Settings</button>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div class="modal" id="historyModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-clock-rotate-left"></i> Chat History</h2>
+        <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-times"></i></button>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="empty-state">
+          <i class="fa-solid fa-comments"></i>
+          <p>No chat history yet. Start a conversation!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div class="modal" id="profileModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-user"></i> Profile</h2>
+        <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-times"></i></button>
+      </div>
+      
+      <div class="profile-section">
+        <div class="profile-avatar-large">
+          <i class="fa-solid fa-user"></i>
+          <div class="profile-avatar-edit" title="Change avatar (Coming soon)">
+            <i class="fa-solid fa-camera" style="font-size: 14px;"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-info">
+        <div class="settings-group">
+          <label>Full Name</label>
+          <input type="text" id="profileName" placeholder="Enter your full name">
+        </div>
+
+        <div class="settings-group">
+          <label>Email</label>
+          <input type="email" id="profileEmail" placeholder="your@email.com">
+        </div>
+
+        <div class="settings-group">
+          <label>Bio</label>
+          <input type="text" id="profileBio" placeholder="Tell us about yourself">
+        </div>
+
+        <div class="settings-group">
+          <label>Account Type</label>
+          <input type="text" value="Free Plan" disabled style="background: #f9f9f9;">
+          <small><a href="#" style="color: #3a86ff;">Upgrade to Pro</a> for unlimited features</small>
+        </div>
+
+        <button class="btn-primary" onclick="saveProfile()">Save Profile</button>
+      </div>
+    </div>
+  </div>
+
+<script src="app.js"></script>
+</body>
+</html> 
