@@ -73,20 +73,33 @@ function addMessage(text, isUser = false, fileData = null) {
   return content;
 }
 
-// --------------- Helper Functions ---------------
 function formatMarkdown(text) {
+  // Preserve newlines early
+  text = text.replace(/\r\n/g, "\n");
+
   // Code blocks ```js ... ```
   text = text.replace(/```(\w+)?\n([\s\S]*?)```/g, (match, lang, code) => {
-    return `<pre><code class="language-${lang || "plaintext"}">${escapeHTML(code)}</code></pre>`;
+    // Escape HTML inside code to avoid collapsing or rendering issues
+    const escaped = code
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    return `<pre><code class="language-${lang || "plaintext"}">${escaped}</code></pre>`;
   });
 
-  // Inline code `...`
+  // Inline code `code`
   text = text.replace(/`([^`]+)`/g, "<code>$1</code>");
 
-  // New lines
-  text = text.replace(/\n/g, "<br>");
-  return text;
+  // Normal text newlines → <br> (but NOT inside <pre>)
+  const parts = text.split(/(<pre[\s\S]*?<\/pre>)/g);
+  for (let i = 0; i < parts.length; i++) {
+    if (!parts[i].startsWith("<pre")) {
+      parts[i] = parts[i].replace(/\n/g, "<br>");
+    }
+  }
+  return parts.join("");
 }
+
 
 function escapeHTML(str) {
   return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

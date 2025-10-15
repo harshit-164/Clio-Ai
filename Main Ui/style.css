@@ -744,10 +744,12 @@
   padding: 1rem;
   border-radius: 10px;
   overflow-x: auto;
-  white-space: pre-wrap; /* ✅ keeps multi-line format */
+  overflow-y: auto;
+  white-space: pre-wrap;   /* ✅ keeps line breaks */
   word-break: break-word;
   margin-top: 10px;
   font-size: 0.9rem;
+  line-height: 1.4;        /* ✅ adds readable spacing */
 }
 
 .message-content code {
@@ -756,10 +758,13 @@
   padding: 2px 5px;
   border-radius: 4px;
   font-family: monospace;
+  white-space: pre-wrap;
 }
 
 .message-content pre code {
   background: none;
   color: #f8f8f2;
+  display: block;
+  white-space: pre;        /* ✅ force preserved formatting inside block */
 }
 
