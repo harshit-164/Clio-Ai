@@ -738,12 +738,14 @@
       }
     }
   
-    .message-content pre {
+.message-content pre {
   background: #1e1e1e;
   color: #f8f8f2;
   padding: 1rem;
   border-radius: 10px;
   overflow-x: auto;
+  white-space: pre-wrap; /* ✅ keeps multi-line format */
+  word-break: break-word;
   margin-top: 10px;
   font-size: 0.9rem;
 }
@@ -760,3 +762,4 @@
   background: none;
   color: #f8f8f2;
 }
+
